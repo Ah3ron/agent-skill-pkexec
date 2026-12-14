@@ -8,10 +8,10 @@ description: Use pkexec instead of sudo for privileged commands. Use whenever a 
 This machine has no terminal password prompt. `sudo` hangs or fails here.
 
 - `pkexec <cmd>` — polkit asks for auth in a GUI dialog.
-- Keep the environment when it matters: `pkexec env DISPLAY="$DISPLAY" XAUTHORITY="$XAUTHORITY" <cmd>`.
-- No `-S`, no password piping, no `sudo -i`. `pkexec` cannot take a password from stdin.
-- Batch calls: `pkexec sh -c 'cmd1 && cmd2'` instead of many prompts.
-- If it fails with "not authorized" or no polkit agent, tell the user to run it themselves; do not retry with sudo.
+- pkexec starts in root's home with a minimal environment. Use absolute paths (or `--keep-cwd`), and pass env when the command needs it: `pkexec env DISPLAY="$DISPLAY" XAUTHORITY="$XAUTHORITY" <cmd>`.
+- No `-S`, no password piping, no `sudo -i`. pkexec never reads a password from stdin; with no polkit agent it falls back to a terminal prompt and hangs.
+- Batch calls: `pkexec sh -c 'cmd1 && cmd2'` — one dialog for all.
+- Exit codes: `126` = user dismissed the dialog, `127` = not authorized or other error. Report which one; never retry with sudo.
 - Never run `pkexec` in background jobs or with timeouts — the dialog needs the user.
 
 ## Say why root is needed
