@@ -22,6 +22,6 @@ Before `pkexec`, explain in one line what needs root and why, in a notification 
 id=$(notify-send -p -t 0 "Root access needed" "Installing ffmpeg to convert the video")
 pkexec <cmd>
 # closes even if auth fails, so no stale notification is left behind
-dbus-send --session --dest=org.freedesktop.Notifications /org/freedesktop/Notifications \
-  org.freedesktop.Notifications.CloseNotification uint32:"$id"
+dbus-send --session --type=method_call --dest=org.freedesktop.Notifications \
+  /org/freedesktop/Notifications org.freedesktop.Notifications.CloseNotification uint32:"$id"
 ```
