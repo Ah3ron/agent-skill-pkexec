@@ -13,3 +13,15 @@ This machine has no terminal password prompt. `sudo` hangs or fails here.
 - Batch calls: `pkexec sh -c 'cmd1 && cmd2'` instead of many prompts.
 - If it fails with "not authorized" or no polkit agent, tell the user to run it themselves; do not retry with sudo.
 - Never run `pkexec` in background jobs or with timeouts — the dialog needs the user.
+
+## Say why root is needed
+
+Before `pkexec`, explain in one line what needs root and why, in a notification that stays until auth is done:
+
+```sh
+id=$(notify-send -p -t 0 "Root access needed" "Installing ffmpeg to convert the video")
+pkexec <cmd>
+# closes even if auth fails, so no stale notification is left behind
+dbus-send --session --dest=org.freedesktop.Notifications /org/freedesktop/Notifications \
+  org.freedesktop.Notifications.CloseNotification uint32:"$id"
+```
